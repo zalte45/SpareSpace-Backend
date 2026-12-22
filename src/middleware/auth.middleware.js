@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import config from '../config/config.js';
-import sessionModel from '../model/session.model.js';
+import { prisma } from '../config/postgres.js';
 
 export const protect = async (req, res, next) => {
     try {
@@ -24,7 +24,10 @@ export const protect = async (req, res, next) => {
         }
 
         // 2. Validate session exists, is not revoked, and belongs to authenticated user
-        const session = await sessionModel.findById(decoded.sessionId);
+        const session = await prisma.session.findUnique({
+            where: { id: decoded.sessionId }
+        });
+
         if (!session || session.revoked || session.user.toString() !== decoded.id.toString()) {
             return res.status(401).json({
                 success: false,

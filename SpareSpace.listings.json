@@ -1,0 +1,864 @@
+[{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357ab8"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Downtown Garage",
+  "description": "The garage is an clean and neat for everyone interested !",
+  "category": "garage",
+  "street": "Bakori road wagholi ",
+  "city": "pune ",
+  "state": "maharashtra ",
+  "pincode": "425127",
+  "availableImmediately": false,
+  "availableFrom": {
+    "$date": "2026-08-26T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2026-08-30T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 2500,
+  "securityDeposit": 2500,
+  "lateFee": 250,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1414,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T06:59:13.046Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T06:59:13.046Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357aba"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Wagholi Storage Garage",
+  "description": "A clean and secure garage space suitable for vehicle and storage needs.",
+  "category": "garage",
+  "street": "Bakori Road Wagholi",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "412207",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-08-26T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2026-12-30T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 2800,
+  "securityDeposit": 2800,
+  "lateFee": 300,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1200,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:00:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357abb"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Hinjewadi Parking Garage",
+  "description": "Spacious and well-maintained garage with convenient access throughout the week.",
+  "category": "garage",
+  "street": "Phase 1 Main Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411057",
+  "availableImmediately": false,
+  "availableFrom": {
+    "$date": "2026-09-01T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-08-31T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 3200,
+  "securityDeposit": 3200,
+  "lateFee": 300,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1350,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:01:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:01:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357abc"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Kharadi Private Garage",
+  "description": "Neat and accessible garage space ideal for long-term vehicle storage.",
+  "category": "garage",
+  "street": "EON Free Zone Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411014",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-08-26T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-02-28T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 3500,
+  "securityDeposit": 3500,
+  "lateFee": 350,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1500,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:02:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:02:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357abd"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Viman Nagar Storage Space",
+  "description": "Clean garage space in a convenient location with flexible rental options.",
+  "category": "garage",
+  "street": "Airport Road Viman Nagar",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411014",
+  "availableImmediately": false,
+  "availableFrom": {
+    "$date": "2026-09-05T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-09-05T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 3000,
+  "securityDeposit": 3000,
+  "lateFee": 250,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1100,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:03:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:03:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357abe"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Baner Road Garage",
+  "description": "Large and clean garage suitable for parking, equipment, or personal storage.",
+  "category": "garage",
+  "street": "Baner Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411045",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-08-26T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-08-26T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 4000,
+  "securityDeposit": 4000,
+  "lateFee": 400,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1600,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:04:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:04:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357abf"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Pimpri Secure Garage",
+  "description": "Affordable garage space with easy road access and flexible monthly rental.",
+  "category": "garage",
+  "street": "Old Mumbai Pune Highway",
+  "city": "Pimpri",
+  "state": "Maharashtra",
+  "pincode": "411018",
+  "availableImmediately": false,
+  "availableFrom": {
+    "$date": "2026-09-10T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-03-10T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 2600,
+  "securityDeposit": 2600,
+  "lateFee": 250,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1000,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:05:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:05:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357ac0"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Kondhwa Garage Unit",
+  "description": "Well-maintained garage space offering convenient access and reasonable monthly pricing.",
+  "category": "garage",
+  "street": "NIBM Road Kondhwa",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411048",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-08-26T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-08-26T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 2900,
+  "securityDeposit": 2900,
+  "lateFee": 300,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1250,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:06:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:06:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357ac1"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Hadapsar Garage Space",
+  "description": "Spacious and clean garage with flexible rental terms for personal storage.",
+  "category": "garage",
+  "street": "Magarpatta Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411028",
+  "availableImmediately": false,
+  "availableFrom": {
+    "$date": "2026-09-15T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-09-15T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 3300,
+  "securityDeposit": 3300,
+  "lateFee": 300,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1450,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:07:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:07:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357ac2"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Aundh Covered Garage",
+  "description": "Covered garage space in a quiet area, suitable for vehicles and household storage.",
+  "category": "garage",
+  "street": "ITI Road Aundh",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411007",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-08-26T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-08-26T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 3700,
+  "securityDeposit": 3700,
+  "lateFee": 350,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1550,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:08:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:08:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6a8e8ec15b26e7301f357ac3"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/pk2gr83ybcsrwzkbfzy4",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1787727551/SpareSpace/pk2gr83ybcsrwzkbfzy4.jpg",
+      "_id": {
+        "$oid": "6a8e8ec15b26e7301f357ab9"
+      }
+    }
+  ],
+  "title": "Wakad Storage Garage",
+  "description": "Clean and spacious garage space with easy access from the main road.",
+  "category": "garage",
+  "street": "Datta Mandir Road Wakad",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "411057",
+  "availableImmediately": false,
+  "availableFrom": {
+    "$date": "2026-09-20T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-09-20T00:00:00.000Z"
+  },
+  "minDuration": "1 Month",
+  "maxDuration": "12 Months",
+  "price": 3100,
+  "securityDeposit": 3100,
+  "lateFee": 300,
+  "cancellationPolicy": "flexible",
+  "bookingPrefs": {
+    "instantBooking": false,
+    "manualApproval": true,
+    "weekendBookings": true,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 1300,
+  "unit": "sq ft",
+  "accessHours": "",
+  "rules": "",
+  "amenities": {
+    "climateControlled": true,
+    "cctvSurveillance": false,
+    "lockAvailable": false,
+    "lighting": true,
+    "electricity": false,
+    "fireSafety": false,
+    "insurance": false,
+    "loadingAssistance": false
+  },
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-08-26T07:09:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-08-26T07:09:00.000Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6aeef0dd4f3282fff7aac1ae"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/gwssbbpiyq2waksfpvzp",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1794044126/SpareSpace/gwssbbpiyq2waksfpvzp.jpg",
+      "_id": {
+        "$oid": "6aeef0dd4f3282fff7aac1af"
+      }
+    }
+  ],
+  "title": "Secure Garage Storage",
+  "description": "A clean and secure garage space available for storing furniture and household items.",
+  "category": "Garage",
+  "street": "Wagholi Main Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "412207",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-11-10T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-05-10T00:00:00.000Z"
+  },
+  "minDuration": "1",
+  "maxDuration": "6",
+  "price": 2500,
+  "securityDeposit": 5000,
+  "lateFee": 250,
+  "cancellationPolicy": "Cancellation allowed up to 24 hours before booking.",
+  "bookingPrefs": {
+    "instantBooking": true,
+    "manualApproval": false,
+    "weekendBookings": false,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 200,
+  "unit": "sqft",
+  "accessHours": "9 AM to 9 PM",
+  "rules": "No hazardous materials allowed. Keep the storage area clean.",
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-11-07T09:35:25.894Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-07T09:35:25.894Z"
+  },
+  "__v": 0,
+  "status": "active",
+  "isOccupied": false
+},
+{
+  "_id": {
+    "$oid": "6aeefb6e639280dd662a684b"
+  },
+  "images": [
+    {
+      "public_id": "SpareSpace/syuh6he6jggkym9rdhim",
+      "url": "https://res.cloudinary.com/kanfjcj7/image/upload/v1794046831/SpareSpace/syuh6he6jggkym9rdhim.jpg",
+      "_id": {
+        "$oid": "6aeefb6e639280dd662a684c"
+      }
+    }
+  ],
+  "title": "Secure Garage Storage",
+  "description": "A clean and secure garage space available for storing furniture and household items.",
+  "category": "Garage",
+  "street": "Wagholi Main Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "pincode": "412207",
+  "availableImmediately": true,
+  "availableFrom": {
+    "$date": "2026-11-10T00:00:00.000Z"
+  },
+  "availableUntil": {
+    "$date": "2027-05-10T00:00:00.000Z"
+  },
+  "minDuration": "1",
+  "maxDuration": "6",
+  "price": 2500,
+  "securityDeposit": 5000,
+  "lateFee": 250,
+  "cancellationPolicy": "Cancellation allowed up to 24 hours before booking.",
+  "bookingPrefs": {
+    "instantBooking": true,
+    "manualApproval": false,
+    "weekendBookings": false,
+    "longTermOnly": false,
+    "recurringRentals": false,
+    "autoRenewal": false
+  },
+  "area": 200,
+  "unit": "sqft",
+  "accessHours": "9 AM to 9 PM",
+  "rules": "No hazardous materials allowed. Keep the storage area clean.",
+  "owner": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "createdAt": {
+    "$date": "2026-11-07T10:20:30.885Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-10T07:31:57.080Z"
+  },
+  "__v": 0,
+  "status": "archived",
+  "isOccupied": true
+}]

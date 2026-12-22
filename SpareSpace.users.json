@@ -1,0 +1,33 @@
+[{
+  "_id": {
+    "$oid": "6a81c2448004d1f25ea70b4f"
+  },
+  "username": "zalte45",
+  "email": "zalteanand898@gmail.com",
+  "password": "0f544b1cc3bde5783297bcb41482f5a13fc3f60fab85182d3b31fe175bb1e134",
+  "role": "Host",
+  "verified": false,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6a82d154a68252242b611cb0"
+  },
+  "username": "zalte54",
+  "email": "zalteanand501@gmail.com",
+  "password": "0f544b1cc3bde5783297bcb41482f5a13fc3f60fab85182d3b31fe175bb1e134",
+  "role": "Renter",
+  "verified": false,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ab667555abf1923a78bd6ae"
+  },
+  "username": "testuser_booking2",
+  "email": "testuser_booking2@example.com",
+  "password": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f",
+  "role": "renter",
+  "verified": false,
+  "__v": 0
+}]

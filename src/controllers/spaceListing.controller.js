@@ -1,32 +1,96 @@
 import cloudinary from "../services/cloudinary.js";
 import { Readable } from "stream";
 import jwt from 'jsonwebtoken';
-import crypto from 'crypto'
 import config from "../config/config.js";
-import userModel from "../model/user.model.js";
-import listingModel from "../model/listing.model.js"
 import { listingSchema, updateListingSchema } from "../middleware/listingValidation.js";
+import { prisma } from "../config/postgres.js";
+
+/**
+ * Normalizes a Prisma listing row into the shape expected by frontend components,
+ * including backward-compatible _id aliases, images array, and nested bookingPrefs/amenities objects.
+ */
+function formatListing(l) {
+    if (!l) return null;
+
+    const formattedImages = (l.images || []).map(img => ({
+        id: img.id,
+        _id: img.id,
+        publicId: img.publicId,
+        public_id: img.publicId,
+        url: img.url,
+        createdAt: img.createdAt
+    }));
+
+    const bookingPrefs = {
+        instantBooking: Boolean(l.instantBooking),
+        manualApproval: Boolean(l.manualApproval),
+        weekendBookings: Boolean(l.weekendBookings),
+        longTermOnly: Boolean(l.longTermOnly),
+        recurringRentals: Boolean(l.recurringRentals),
+        autoRenewal: Boolean(l.autoRenewal)
+    };
+
+    const amenities = {
+        climateControlled: Boolean(l.climateControlled),
+        cctvSurveillance: Boolean(l.cctvSurveillance),
+        lockAvailable: Boolean(l.lockAvailable),
+        lighting: Boolean(l.lighting),
+        electricity: Boolean(l.electricity),
+        fireSafety: Boolean(l.fireSafety),
+        insurance: Boolean(l.insurance),
+        loadingAssistance: Boolean(l.loadingAssistance)
+    };
+
+    let owner = l.owner;
+    if (owner && typeof owner === 'object') {
+        owner = {
+            ...owner,
+            _id: owner.id
+        };
+    } else {
+        owner = l.ownerId;
+    }
+
+    return {
+        ...l,
+        id: l.id,
+        _id: l.id,
+        owner,
+        images: formattedImages,
+        bookingPrefs,
+        amenities
+    };
+}
 
 export async function Listing(req, res) {
     try {
-        // 1. Check access token
-        const accessToken = req.cookies.accessToken;
+        // 1. Check access token (or fallback to req.user if protect ran)
+        let userId = req.user?.id;
 
-        if (!accessToken) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid or expired token"
-            });
+        if (!userId) {
+            const accessToken = req.cookies.accessToken;
+            if (!accessToken) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Invalid or expired token"
+                });
+            }
+
+            try {
+                const decoded = jwt.verify(accessToken, config.JWT_SECRET);
+                userId = decoded.id;
+            } catch (err) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Invalid or expired token"
+                });
+            }
         }
 
-        // 2. Verify JWT
-        const decoded = jwt.verify(
-            accessToken,
-            config.JWT_SECRET
-        );
-
-        // 3. Find user
-        const user = await userModel.findById(decoded.id);
+        // 2. Find user
+        const user = await prisma.user.findUnique({
+            where: { id: userId }
+        });
 
         if (!user) {
             return res.status(404).json({
@@ -35,17 +99,21 @@ export async function Listing(req, res) {
             });
         }
 
-        // 4. Parse bookingPrefs and amenities
+        // 3. Parse bookingPrefs and amenities
         let bookingPrefs = {};
-        let amenities = [];
+        let amenities = {};
 
         try {
             if (req.body.bookingPrefs) {
-                bookingPrefs = JSON.parse(req.body.bookingPrefs);
+                bookingPrefs = typeof req.body.bookingPrefs === "string"
+                    ? JSON.parse(req.body.bookingPrefs)
+                    : req.body.bookingPrefs;
             }
 
             if (req.body.amenities) {
-                amenities = JSON.parse(req.body.amenities);
+                amenities = typeof req.body.amenities === "string"
+                    ? JSON.parse(req.body.amenities)
+                    : req.body.amenities;
             }
         } catch (err) {
             return res.status(400).json({
@@ -54,7 +122,7 @@ export async function Listing(req, res) {
             });
         }
 
-        // 5. Validate listing data using Zod
+        // 4. Validate listing data using Zod
         const validationData = {
             ...req.body,
             bookingPrefs,
@@ -68,13 +136,10 @@ export async function Listing(req, res) {
                 errors: result.error.issues
             });
         }
-        console.log("Validation result:", result.success);
-        console.log("Validation errors:", result.error?.issues);
 
-        // Use validated data
         const data = result.data;
 
-        // 6. Check uploaded images
+        // 5. Check uploaded images
         if (!req.files || req.files.length === 0) {
             return res.status(400).json({
                 success: false,
@@ -89,87 +154,106 @@ export async function Listing(req, res) {
             });
         }
 
-        // 7. Upload images to Cloudinary
+        // 6. Upload images to Cloudinary
         const uploadedImages = [];
-
         for (const file of req.files) {
-            const result = await new Promise((resolve, reject) => {
+            const uploadResult = await new Promise((resolve, reject) => {
                 const uploadStream = cloudinary.uploader.upload_stream(
-                    {
-                        folder: "SpareSpace"
-                    },
+                    { folder: "SpareSpace" },
                     (error, result) => {
                         if (error) return reject(error);
                         resolve(result);
                     }
                 );
-
                 Readable.from(file.buffer).pipe(uploadStream);
             });
 
             uploadedImages.push({
-                url: result.secure_url,
-                public_id: result.public_id
+                url: uploadResult.secure_url,
+                public_id: uploadResult.public_id
             });
         }
 
-        // 8. Create listing in MongoDB
-        const listing = await listingModel.create({
-            owner: decoded.id,
-            images: uploadedImages,
-
-            title: data.title,
-            description: data.description,
-            category: data.category,
-
-            street: req.body.street,
-            city: req.body.city,
-            state: req.body.state,
-            pincode: req.body.pincode,
-
-            availableImmediately: req.body.availableImmediately === "true",
-            availableFrom: data.availableFrom,
-            availableUntil: data.availableUntil,
-
-            minDuration: req.body.minDuration,
-            maxDuration: req.body.maxDuration,
-
-            price: data.price,
-            securityDeposit: data.securityDeposit,
-            lateFee: data.lateFee,
-
-            cancellationPolicy: req.body.cancellationPolicy,
-            bookingPrefs,
-
-            area: Number(req.body.area),
-            unit: req.body.unit,
-            accessHours: req.body.accessHours,
-            rules: req.body.rules,
-
-            amenities
+        // 7. Create listing in PostgreSQL via Prisma nested write
+        const createdListing = await prisma.listing.create({
+            data: {
+                ownerId: user.id,
+                title: data.title,
+                description: data.description,
+                category: data.category,
+                street: req.body.street || '',
+                city: req.body.city || '',
+                state: req.body.state || '',
+                pincode: req.body.pincode || '',
+                availableImmediately: req.body.availableImmediately === "true" || req.body.availableImmediately === true,
+                availableFrom: data.availableFrom ? new Date(data.availableFrom) : null,
+                availableUntil: data.availableUntil ? new Date(data.availableUntil) : null,
+                minDuration: req.body.minDuration || "1 Month",
+                maxDuration: req.body.maxDuration || "12 Months",
+                price: Number(data.price),
+                securityDeposit: Number(data.securityDeposit || 0),
+                lateFee: Number(data.lateFee || 0),
+                cancellationPolicy: req.body.cancellationPolicy || "moderate",
+                // bookingPrefs
+                instantBooking: Boolean(bookingPrefs.instantBooking),
+                manualApproval: Boolean(bookingPrefs.manualApproval),
+                weekendBookings: Boolean(bookingPrefs.weekendBookings),
+                longTermOnly: Boolean(bookingPrefs.longTermOnly),
+                recurringRentals: Boolean(bookingPrefs.recurringRentals),
+                autoRenewal: Boolean(bookingPrefs.autoRenewal),
+                // space details
+                area: req.body.area != null && !isNaN(Number(req.body.area)) ? Number(req.body.area) : null,
+                unit: req.body.unit || "sq ft",
+                accessHours: req.body.accessHours || null,
+                rules: req.body.rules || "",
+                // amenities
+                climateControlled: Boolean(amenities.climateControlled),
+                cctvSurveillance: Boolean(amenities.cctvSurveillance),
+                lockAvailable: Boolean(amenities.lockAvailable),
+                lighting: Boolean(amenities.lighting),
+                electricity: Boolean(amenities.electricity),
+                fireSafety: Boolean(amenities.fireSafety),
+                insurance: Boolean(amenities.insurance),
+                loadingAssistance: Boolean(amenities.loadingAssistance),
+                // nested images
+                images: {
+                    create: uploadedImages.map(img => ({
+                        publicId: img.public_id,
+                        url: img.url
+                    }))
+                }
+            },
+            include: {
+                images: true,
+                owner: {
+                    select: {
+                        id: true,
+                        username: true,
+                        email: true
+                    }
+                }
+            }
         });
 
-        // 9. Send success response
         return res.status(201).json({
             success: true,
             message: "Listing created successfully",
-            listing
+            listing: formatListing(createdListing)
         });
 
     } catch (error) {
         console.error("Listing API Error:", error);
-
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
 }
+
 export async function updateListing(req, res) {
     try {
         const listingId = req.params.id;
 
-        // Check listing ID
         if (!listingId) {
             return res.status(400).json({
                 success: false,
@@ -178,7 +262,10 @@ export async function updateListing(req, res) {
         }
 
         // Find existing listing
-        const listing = await listingModel.findById(listingId);
+        const listing = await prisma.listing.findUnique({
+            where: { id: listingId },
+            include: { images: true }
+        });
 
         if (!listing) {
             return res.status(404).json({
@@ -188,7 +275,7 @@ export async function updateListing(req, res) {
         }
 
         // Check listing ownership
-        if (!listing.owner.equals(req.user.id)) {
+        if (listing.ownerId !== req.user.id) {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to edit this listing!"
@@ -197,117 +284,169 @@ export async function updateListing(req, res) {
 
         // Validate updated data
         const validation = updateListingSchema.safeParse(req.body);
-
         if (!validation.success) {
             return res.status(400).json({
                 success: false,
                 message: `The error from validation: ${validation.error.issues
                     .map(issue => issue.message)
-                    .join(", ")
-                    } `
+                    .join(", ")}`
             });
         }
 
         const data = validation.data;
 
-        // Merge booking preferences
+        // Parse booking preferences and amenities
+        let bookingPrefsUpdate = {};
         if (data.bookingPrefs) {
-            listing.bookingPrefs = {
-                ...listing.bookingPrefs.toObject(),
-                ...data.bookingPrefs
-            };
+            bookingPrefsUpdate = typeof data.bookingPrefs === "string"
+                ? JSON.parse(data.bookingPrefs)
+                : data.bookingPrefs;
         }
 
-        // Merge amenities
+        let amenitiesUpdate = {};
         if (data.amenities) {
-            listing.amenities = {
-                ...listing.amenities.toObject(),
-                ...data.amenities
-            };
+            amenitiesUpdate = typeof data.amenities === "string"
+                ? JSON.parse(data.amenities)
+                : data.amenities;
         }
-
-        // Update remaining fields
-        const { bookingPrefs, amenities, ...otherData } = data;
-
-        Object.assign(listing, otherData);
 
         // ---------------------------------
         // IMAGE CHANGES HANDLER
         // ---------------------------------
-
-        // Extract images user wants to keep
+        const existingImageIds = listing.images.map(img => img.id);
         const keepImages = req.body.keepImages !== undefined
-            ? JSON.parse(req.body.keepImages)
-            : listing.images.map(image => image._id.toString());
+            ? (typeof req.body.keepImages === "string" ? JSON.parse(req.body.keepImages) : req.body.keepImages)
+            : existingImageIds;
 
-        // Images to keep
-        const imagesToKeep = listing.images.filter(image =>
-            keepImages.includes(image._id.toString())
-        );
+        const imagesToKeep = listing.images.filter(img => keepImages.includes(img.id));
+        const imagesToRemove = listing.images.filter(img => !keepImages.includes(img.id));
 
-        // Images to remove
-        const imagesToRemove = listing.images.filter(image =>
-            !keepImages.includes(image._id.toString())
-        );
-
-        // Upload new images
+        // Upload new images to Cloudinary
         const newImages = [];
-
         if (req.files && req.files.length > 0) {
             for (const file of req.files) {
-
-                const result = await new Promise((resolve, reject) => {
-
+                const uploadResult = await new Promise((resolve, reject) => {
                     const stream = cloudinary.uploader.upload_stream(
-                        {
-                            folder: "SpareSpace"
-                        },
+                        { folder: "SpareSpace" },
                         (error, result) => {
-                            if (error) {
-                                reject(error);
-                            } else {
-                                resolve(result);
-                            }
+                            if (error) return reject(error);
+                            resolve(result);
                         }
                     );
-
                     Readable.from(file.buffer).pipe(stream);
                 });
 
                 newImages.push({
-                    public_id: result.public_id,
-                    url: result.secure_url
+                    public_id: uploadResult.public_id,
+                    url: uploadResult.secure_url
                 });
             }
         }
 
-        // Combine kept images and newly uploaded images
-        listing.images = [
-            ...imagesToKeep,
-            ...newImages
-        ];
-
-        // Save updated listing to MongoDB
-        await listing.save();
-
         // Delete removed images from Cloudinary
         for (const image of imagesToRemove) {
-            await cloudinary.uploader.destroy(image.public_id);
+            try {
+                await cloudinary.uploader.destroy(image.publicId);
+            } catch (err) {
+                console.error(`Failed to delete Cloudinary image ${image.publicId}:`, err);
+            }
         }
+
+        // Update database in transaction
+        const updated = await prisma.$transaction(async (tx) => {
+            // Delete removed images from DB
+            if (imagesToRemove.length > 0) {
+                await tx.listingImage.deleteMany({
+                    where: {
+                        id: { in: imagesToRemove.map(img => img.id) }
+                    }
+                });
+            }
+
+            // Create new images
+            if (newImages.length > 0) {
+                await tx.listingImage.createMany({
+                    data: newImages.map(img => ({
+                        listingId,
+                        publicId: img.public_id,
+                        url: img.url
+                    }))
+                });
+            }
+
+            // Prepare update payload
+            const updatePayload = {};
+
+            if (data.title !== undefined) updatePayload.title = data.title;
+            if (data.description !== undefined) updatePayload.description = data.description;
+            if (data.category !== undefined) updatePayload.category = data.category;
+            if (data.street !== undefined) updatePayload.street = data.street;
+            if (data.city !== undefined) updatePayload.city = data.city;
+            if (data.state !== undefined) updatePayload.state = data.state;
+            if (data.pincode !== undefined) updatePayload.pincode = data.pincode;
+            if (data.availableImmediately !== undefined) updatePayload.availableImmediately = Boolean(data.availableImmediately);
+            if (data.availableFrom !== undefined) updatePayload.availableFrom = data.availableFrom ? new Date(data.availableFrom) : null;
+            if (data.availableUntil !== undefined) updatePayload.availableUntil = data.availableUntil ? new Date(data.availableUntil) : null;
+            if (data.minDuration !== undefined) updatePayload.minDuration = String(data.minDuration);
+            if (data.maxDuration !== undefined) updatePayload.maxDuration = String(data.maxDuration);
+            if (data.price !== undefined) updatePayload.price = Number(data.price);
+            if (data.securityDeposit !== undefined) updatePayload.securityDeposit = Number(data.securityDeposit);
+            if (data.lateFee !== undefined) updatePayload.lateFee = Number(data.lateFee);
+            if (data.cancellationPolicy !== undefined) updatePayload.cancellationPolicy = data.cancellationPolicy;
+            if (data.area !== undefined) updatePayload.area = data.area != null ? Number(data.area) : null;
+            if (data.unit !== undefined) updatePayload.unit = data.unit;
+            if (data.accessHours !== undefined) updatePayload.accessHours = data.accessHours;
+            if (data.rules !== undefined) updatePayload.rules = data.rules;
+
+            // Merge booking prefs
+            if (bookingPrefsUpdate.instantBooking !== undefined) updatePayload.instantBooking = Boolean(bookingPrefsUpdate.instantBooking);
+            if (bookingPrefsUpdate.manualApproval !== undefined) updatePayload.manualApproval = Boolean(bookingPrefsUpdate.manualApproval);
+            if (bookingPrefsUpdate.weekendBookings !== undefined) updatePayload.weekendBookings = Boolean(bookingPrefsUpdate.weekendBookings);
+            if (bookingPrefsUpdate.longTermOnly !== undefined) updatePayload.longTermOnly = Boolean(bookingPrefsUpdate.longTermOnly);
+            if (bookingPrefsUpdate.recurringRentals !== undefined) updatePayload.recurringRentals = Boolean(bookingPrefsUpdate.recurringRentals);
+            if (bookingPrefsUpdate.autoRenewal !== undefined) updatePayload.autoRenewal = Boolean(bookingPrefsUpdate.autoRenewal);
+
+            // Merge amenities
+            if (amenitiesUpdate.climateControlled !== undefined) updatePayload.climateControlled = Boolean(amenitiesUpdate.climateControlled);
+            if (amenitiesUpdate.cctvSurveillance !== undefined) updatePayload.cctvSurveillance = Boolean(amenitiesUpdate.cctvSurveillance);
+            if (amenitiesUpdate.lockAvailable !== undefined) updatePayload.lockAvailable = Boolean(amenitiesUpdate.lockAvailable);
+            if (amenitiesUpdate.lighting !== undefined) updatePayload.lighting = Boolean(amenitiesUpdate.lighting);
+            if (amenitiesUpdate.electricity !== undefined) updatePayload.electricity = Boolean(amenitiesUpdate.electricity);
+            if (amenitiesUpdate.fireSafety !== undefined) updatePayload.fireSafety = Boolean(amenitiesUpdate.fireSafety);
+            if (amenitiesUpdate.insurance !== undefined) updatePayload.insurance = Boolean(amenitiesUpdate.insurance);
+            if (amenitiesUpdate.loadingAssistance !== undefined) updatePayload.loadingAssistance = Boolean(amenitiesUpdate.loadingAssistance);
+
+            return tx.listing.update({
+                where: { id: listingId },
+                data: updatePayload,
+                include: {
+                    images: true,
+                    owner: {
+                        select: {
+                            id: true,
+                            username: true,
+                            email: true
+                        }
+                    }
+                }
+            });
+        });
 
         return res.status(200).json({
             success: true,
             message: "Listing updated successfully!",
-            listing
+            listing: formatListing(updated)
         });
 
     } catch (error) {
+        console.error("updateListing error:", error);
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
 }
+
 export async function deleteListing(req, res) {
     try {
         const listingId = req.params.id;
@@ -319,8 +458,9 @@ export async function deleteListing(req, res) {
             });
         }
 
-        // Find the listing first   
-        const listing = await listingModel.findById(listingId);
+        const listing = await prisma.listing.findUnique({
+            where: { id: listingId }
+        });
 
         if (!listing) {
             return res.status(404).json({
@@ -330,7 +470,7 @@ export async function deleteListing(req, res) {
         }
 
         // Check ownership
-        if (!listing.owner.equals(req.user.id)) {
+        if (listing.ownerId !== req.user.id) {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to archive this listing"
@@ -346,8 +486,10 @@ export async function deleteListing(req, res) {
         }
 
         // Soft delete / archive
-        listing.status = "archived";
-        await listing.save();
+        await prisma.listing.update({
+            where: { id: listingId },
+            data: { status: "archived" }
+        });
 
         return res.status(200).json({
             success: true,
@@ -355,6 +497,7 @@ export async function deleteListing(req, res) {
         });
 
     } catch (error) {
+        console.error("deleteListing error:", error);
         return res.status(500).json({
             success: false,
             message: error.message
@@ -364,26 +507,31 @@ export async function deleteListing(req, res) {
 
 export async function getMySpaces(req, res) {
     try {
-        const accessToken = req.cookies.accessToken;
-        if (!accessToken) {
-            return res.status(401).json({
-                success: false,
-                message: "Access token missing",
-            });
+        let userId = req.user?.id;
+
+        if (!userId) {
+            const accessToken = req.cookies.accessToken;
+            if (!accessToken) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Access token missing",
+                });
+            }
+
+            try {
+                const decoded = jwt.verify(accessToken, config.JWT_SECRET);
+                userId = decoded.id;
+            } catch (err) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Access token expired or invalid",
+                });
+            }
         }
 
-        let decoded;
-
-        try {
-            decoded = jwt.verify(accessToken, config.JWT_SECRET);
-        } catch (err) {
-            return res.status(401).json({
-                success: false,
-                message: "Access token expired or invalid",
-            });
-        }
-
-        const user = await userModel.findById(decoded.id);
+        const user = await prisma.user.findUnique({
+            where: { id: userId }
+        });
 
         if (!user) {
             return res.status(404).json({
@@ -392,25 +540,27 @@ export async function getMySpaces(req, res) {
             });
         }
 
-        const listings = await listingModel
-            .find({ owner: decoded.id })
-            .sort({ createdAt: -1 });
+        const listings = await prisma.listing.findMany({
+            where: { ownerId: user.id },
+            include: { images: true },
+            orderBy: { createdAt: "desc" }
+        });
 
         return res.status(200).json({
             success: true,
             count: listings.length,
-            listings,
+            listings: listings.map(formatListing),
         });
 
     } catch (error) {
-        console.error(error);
-
+        console.error("getMySpaces error:", error);
         return res.status(500).json({
             success: false,
             message: `error from catch: ${error.message}`,
         });
     }
 }
+
 export async function getAllSpaces(req, res) {
     try {
         const {
@@ -430,132 +580,122 @@ export async function getAllSpaces(req, res) {
         } = req.query;
 
         // -----------------------------
-        // Build filter
+        // Build Prisma where filter
         // -----------------------------
-        const filter = {};
+        const where = {
+            status: "active"
+        };
 
-        // Search
+        // Search in title, description, or city
         if (search) {
-            filter.$or = [
-                { title: { $regex: search, $options: "i" } },
-                { description: { $regex: search, $options: "i" } },
-                { city: { $regex: search, $options: "i" } },
+            where.OR = [
+                { title: { contains: search, mode: "insensitive" } },
+                { description: { contains: search, mode: "insensitive" } },
+                { city: { contains: search, mode: "insensitive" } },
             ];
         }
 
         // City
         if (city) {
-            filter.city = { $regex: city, $options: "i" };
+            where.city = { contains: city, mode: "insensitive" };
         }
 
         // Pincode
         if (pincode) {
-            filter.pincode = pincode;
+            where.pincode = String(pincode).trim();
         }
 
         // Category
         if (category) {
-            filter.category = category;
+            where.category = { equals: category, mode: "insensitive" };
         }
 
         // Price
         if (minPrice || maxPrice) {
-            filter.price = {};
-
-            if (minPrice) {
-                filter.price.$gte = Number(minPrice);
-            }
-
-            if (maxPrice) {
-                filter.price.$lte = Number(maxPrice);
-            }
+            where.price = {};
+            if (minPrice) where.price.gte = Number(minPrice);
+            if (maxPrice) where.price.lte = Number(maxPrice);
         }
 
         // Area
         if (minArea || maxArea) {
-            filter.area = {};
-
-            if (minArea) {
-                filter.area.$gte = Number(minArea);
-            }
-
-            if (maxArea) {
-                filter.area.$lte = Number(maxArea);
-            }
-        }
-
-        // Amenities
-        if (amenities) {
-            const amenityArray = Array.isArray(amenities)
-                ? amenities
-                : amenities.split(",");
-
-            filter.amenities = {
-                $all: amenityArray,
-            };
+            where.area = {};
+            if (minArea) where.area.gte = Number(minArea);
+            if (maxArea) where.area.lte = Number(maxArea);
         }
 
         // Available from
         if (availableFrom) {
-            filter.availableFrom = {
-                $lte: new Date(availableFrom),
+            where.availableFrom = {
+                lte: new Date(availableFrom)
             };
+        }
+
+        // Amenities filter
+        if (amenities) {
+            const amenityList = Array.isArray(amenities)
+                ? amenities
+                : String(amenities).split(",").map(a => a.trim());
+
+            for (const amenity of amenityList) {
+                if (amenity && typeof where[amenity] !== "object") {
+                    where[amenity] = true;
+                }
+            }
         }
 
         // -----------------------------
         // Pagination
         // -----------------------------
-        const currentPage = Math.max(Number(page), 1);
-        const itemsPerPage = Math.max(Number(limit), 1);
+        const currentPage = Math.max(Number(page) || 1, 1);
+        const itemsPerPage = Math.max(Number(limit) || 10, 1);
         const skip = (currentPage - 1) * itemsPerPage;
 
         // -----------------------------
         // Sorting
         // -----------------------------
-        let sortOption = { createdAt: -1 };
+        let orderBy = { createdAt: "desc" };
 
         if (sort === "oldest") {
-            sortOption = { createdAt: 1 };
-        }
-
-        if (sort === "priceLow") {
-            sortOption = { price: 1 };
-        }
-
-        if (sort === "priceHigh") {
-            sortOption = { price: -1 };
-        }
-
-        if (sort === "areaLow") {
-            sortOption = { area: 1 };
-        }
-
-        if (sort === "areaHigh") {
-            sortOption = { area: -1 };
+            orderBy = { createdAt: "asc" };
+        } else if (sort === "priceLow") {
+            orderBy = { price: "asc" };
+        } else if (sort === "priceHigh") {
+            orderBy = { price: "desc" };
+        } else if (sort === "areaLow") {
+            orderBy = { area: "asc" };
+        } else if (sort === "areaHigh") {
+            orderBy = { area: "desc" };
         }
 
         // -----------------------------
-        // Get total count
+        // Execute queries in parallel
         // -----------------------------
-        const total = await listingModel.countDocuments(filter);
+        const [total, listings] = await Promise.all([
+            prisma.listing.count({ where }),
+            prisma.listing.findMany({
+                where,
+                include: {
+                    images: true,
+                    owner: {
+                        select: {
+                            id: true,
+                            username: true,
+                            email: true
+                        }
+                    }
+                },
+                orderBy,
+                skip,
+                take: itemsPerPage,
+            })
+        ]);
 
-        // -----------------------------
-        // Get listings
-        // -----------------------------
-        const listings = await listingModel
-            .find(filter)
-            .sort(sortOption)
-            .skip(skip)
-            .limit(itemsPerPage);
-
-        // -----------------------------
-        // Total pages
-        // -----------------------------
         const totalPages = Math.ceil(total / itemsPerPage);
 
         return res.status(200).json({
             success: true,
-            listings,
+            listings: listings.map(formatListing),
             total,
             totalPages,
             currentPage,
@@ -564,18 +704,37 @@ export async function getAllSpaces(req, res) {
 
     } catch (error) {
         console.error("getAllSpaces error:", error);
-
         return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 }
+
 export async function getSpaceById(req, res) {
     try {
         const { id } = req.params;
 
-        const listing = await listingModel.findById(id);
+        if (!id) {
+            return res.status(400).json({
+                success: false,
+                message: "Listing ID is required"
+            });
+        }
+
+        const listing = await prisma.listing.findUnique({
+            where: { id },
+            include: {
+                images: true,
+                owner: {
+                    select: {
+                        id: true,
+                        username: true,
+                        email: true
+                    }
+                }
+            }
+        });
 
         if (!listing) {
             return res.status(404).json({
@@ -586,23 +745,18 @@ export async function getSpaceById(req, res) {
 
         return res.status(200).json({
             success: true,
-            listing,
+            listing: formatListing(listing),
         });
 
     } catch (error) {
         console.error("getSpaceById error:", error);
-
         return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 }
+
 export async function getFilteredSpaces(req, res) {
-    const query = req.query;
-    if (query) {
-        console.log(query);
-    } else {
-        console.log("doesn't have");
-    }
+    return getAllSpaces(req, res);
 }

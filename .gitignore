@@ -40,3 +40,6 @@ src/generated/prisma/
 # VS Code configuration
 .vscode/
 .skills-lock.json
+
+.SpareSpace.listing.json
+.SpareSpace.users.json

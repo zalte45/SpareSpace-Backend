@@ -1,10 +1,9 @@
 import { test, describe, mock } from "node:test";
 import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
-import crypto from "crypto";
 
 import config from "../src/config/config.js";
-import sessionModel from "../src/model/session.model.js";
+import { prisma } from "../src/config/postgres.js";
 import { protect } from "../src/middleware/auth.middleware.js";
 import { Logout, tokenRotate } from "../src/controllers/auth.controller.js";
 
@@ -84,15 +83,15 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
   });
 
   test("4. protect middleware: Rejects request if session is REVOKED in database (401)", async () => {
-    const originalFindById = sessionModel.findById;
+    const originalFindUnique = prisma.session.findUnique;
     const validToken = jwt.sign({ id: "user123", sessionId: "sess456" }, config.JWT_SECRET, { expiresIn: "15m" });
     const req = { cookies: { accessToken: validToken } };
 
     // Mock session found but revoked
-    sessionModel.findById = mock.fn(async (id) => {
-      assert.equal(id, "sess456");
+    prisma.session.findUnique = mock.fn(async ({ where }) => {
+      assert.equal(where.id, "sess456");
       return {
-        _id: "sess456",
+        id: "sess456",
         user: "user123",
         revoked: true, // Session revoked!
       };
@@ -118,18 +117,18 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
       assert.equal(jsonCalled, true);
       assert.equal(next.mock.callCount(), 0);
     } finally {
-      sessionModel.findById = originalFindById;
+      prisma.session.findUnique = originalFindUnique;
     }
   });
 
   test("5. protect middleware: Rejects request if session belongs to another user (401)", async () => {
-    const originalFindById = sessionModel.findById;
+    const originalFindUnique = prisma.session.findUnique;
     const token = jwt.sign({ id: "attacker_user", sessionId: "sess456" }, config.JWT_SECRET, { expiresIn: "15m" });
     const req = { cookies: { accessToken: token } };
 
-    sessionModel.findById = mock.fn(async () => {
+    prisma.session.findUnique = mock.fn(async () => {
       return {
-        _id: "sess456",
+        id: "sess456",
         user: "victim_user", // Mismatch
         revoked: false,
       };
@@ -154,18 +153,18 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
       assert.equal(jsonCalled, true);
       assert.equal(next.mock.callCount(), 0);
     } finally {
-      sessionModel.findById = originalFindById;
+      prisma.session.findUnique = originalFindUnique;
     }
   });
 
   test("6. protect middleware: Allows request if session is active and belongs to user (calls next())", async () => {
-    const originalFindById = sessionModel.findById;
+    const originalFindUnique = prisma.session.findUnique;
     const token = jwt.sign({ id: "user123", sessionId: "sess456" }, config.JWT_SECRET, { expiresIn: "15m" });
     const req = { cookies: { accessToken: token } };
 
-    sessionModel.findById = mock.fn(async () => {
+    prisma.session.findUnique = mock.fn(async () => {
       return {
-        _id: "sess456",
+        id: "sess456",
         user: "user123",
         revoked: false,
       };
@@ -183,25 +182,27 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
       assert.equal(req.user.sessionId, "sess456");
       assert.equal(req.session.revoked, false);
     } finally {
-      sessionModel.findById = originalFindById;
+      prisma.session.findUnique = originalFindUnique;
     }
   });
 
   test("7. Logout controller: Revokes database session and clears BOTH accessToken and refreshToken cookies", async () => {
-    const originalFindOne = sessionModel.findOne;
+    const originalFindFirst = prisma.session.findFirst;
+    const originalUpdate = prisma.session.update;
     const clearedCookies = {};
 
     let sessionRevoked = false;
     const mockSession = {
-      _id: "sess456",
+      id: "sess456",
       user: "user123",
       revoked: false,
-      save: async () => {
-        sessionRevoked = mockSession.revoked;
-      },
     };
 
-    sessionModel.findOne = mock.fn(async () => mockSession);
+    prisma.session.findFirst = mock.fn(async () => mockSession);
+    prisma.session.update = mock.fn(async ({ data }) => {
+      sessionRevoked = data.revoked;
+      return { ...mockSession, revoked: data.revoked };
+    });
 
     const refreshTokenRaw = "some-refresh-token";
     const req = {
@@ -245,7 +246,8 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
       assert.equal(statusCode, 200);
       assert.equal(jsonResponse.Message, "Logout SuccessFull");
     } finally {
-      sessionModel.findOne = originalFindOne;
+      prisma.session.findFirst = originalFindFirst;
+      prisma.session.update = originalUpdate;
     }
   });
 
@@ -285,18 +287,21 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
   });
 
   test("9. tokenRotate controller: Generates accessToken with sessionId and user ID, sets both cookies with matching options", async () => {
-    const originalFindOne = sessionModel.findOne;
+    const originalFindFirst = prisma.session.findFirst;
+    const originalUpdate = prisma.session.update;
     const setCookies = {};
 
     const mockSession = {
-      _id: "sess456",
+      id: "sess456",
       user: "user123",
       refreshTokenHashed: "old-hash",
       revoked: false,
-      save: async () => {},
     };
 
-    sessionModel.findOne = mock.fn(async () => mockSession);
+    prisma.session.findFirst = mock.fn(async () => mockSession);
+    prisma.session.update = mock.fn(async ({ data }) => {
+      return { ...mockSession, refreshTokenHashed: data.refreshTokenHashed };
+    });
 
     const rawRefreshToken = jwt.sign({ id: "user123" }, config.JWT_SECRET, { expiresIn: "7d" });
     const req = {
@@ -344,7 +349,8 @@ describe("Backend Auth Security & Session Revocation Tests", () => {
       assert.equal(setCookies.refreshToken.options.path, "/");
       assert.equal(setCookies.refreshToken.options.secure, isProduction);
     } finally {
-      sessionModel.findOne = originalFindOne;
+      prisma.session.findFirst = originalFindFirst;
+      prisma.session.update = originalUpdate;
     }
   });
 });
