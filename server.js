@@ -16,8 +16,8 @@ async function initServer() {
     const io = initializeSocket(httpServer);
 
     // Start HTTP + Socket.IO server
-    httpServer.listen(PORT, () => {
-        console.log(`Server is running on http://localhost:${PORT}`);
+    httpServer.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server running on port ${PORT}`);
     });
 }
 

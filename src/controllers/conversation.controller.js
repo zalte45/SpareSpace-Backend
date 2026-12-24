@@ -1,6 +1,43 @@
 import { prisma } from "../config/postgres.js";
-import createOrGetConversation from "../services/conversation.service.js"
+import createOrGetConversation from "../services/conversation.service.js";
+import { getIO, isUserOnline } from "../config/socket.js";
 
+function formatConversationSummary(c, userId) {
+    const isHost = userId === c.hostId;
+    const otherUser = isHost ? c.renter : c.host;
+    const latestMessage = Array.isArray(c.messages) && c.messages.length > 0
+        ? c.messages[0]
+        : null;
+
+    return {
+        conversationId: c.id,
+        id: c.id,
+        role: isHost ? "Host" : "Renter",
+        listing: {
+            id: c.listingId,
+            title: c.listingTitle,
+        },
+        otherUser: otherUser
+            ? {
+                  id: otherUser.id,
+                  name: otherUser.username,
+                  email: otherUser.email || null,
+                  isOnline: isUserOnline(otherUser.id),
+              }
+            : null,
+        lastMessage: latestMessage
+            ? {
+                  id: latestMessage.id,
+                  body: latestMessage.body,
+                  senderId: latestMessage.senderId,
+                  createdAt: latestMessage.createdAt,
+                  readAt: latestMessage.readAt,
+              }
+            : null,
+        lastMessageAt: c.lastMessageAt || latestMessage?.createdAt || null,
+        unreadCount: c._count?.messages ?? 0,
+    };
+}
 
 export async function createConversation(req, res) {
     try {
@@ -24,13 +61,18 @@ export async function createConversation(req, res) {
             renterId
         });
 
+        const formatted = formatConversationSummary(result.conversation, renterId);
+
         // Return appropriate status
         return res.status(result.created ? 201 : 200).json({
             success: true,
             message: result.created
                 ? "Conversation created successfully"
                 : "Existing conversation retrieved",
-            conversation: result.conversation
+            conversation: {
+                ...result.conversation,
+                ...formatted
+            }
         });
 
     } catch (error) {
@@ -66,7 +108,7 @@ export async function getMyConversation(req, res) {
         const userId = req.user.id;
 
         // Find conversations based on user
-        const conversation = await prisma.conversation.findMany({
+        const conversations = await prisma.conversation.findMany({
             where: {
                 OR: [
                     { hostId: userId },
@@ -78,14 +120,31 @@ export async function getMyConversation(req, res) {
                 host: {
                     select: {
                         id: true,
-                        username: true
+                        username: true,
+                        email: true
                     }
                 },
 
                 renter: {
                     select: {
                         id: true,
-                        username: true
+                        username: true,
+                        email: true
+                    }
+                },
+
+                // Latest message preview
+                messages: {
+                    take: 1,
+                    orderBy: {
+                        createdAt: "desc"
+                    },
+                    select: {
+                        id: true,
+                        body: true,
+                        senderId: true,
+                        createdAt: true,
+                        readAt: true
                     }
                 },
 
@@ -118,30 +177,7 @@ export async function getMyConversation(req, res) {
         });
 
         // Format conversations
-        const result = conversation.map((c) => {
-            const isHost = userId === c.hostId;
-            const otherUser = isHost ? c.renter : c.host;
-
-            return {
-                conversationId: c.id,
-
-                role: isHost ? "Host" : "Renter",
-
-                listing: {
-                    id: c.listingId,
-                    title: c.listingTitle
-                },
-
-                otherUser: {
-                    name: otherUser.username,
-                    id: otherUser.id
-                },
-
-                lastMessageAt: c.lastMessageAt,
-
-                unreadCount: c._count.messages
-            };
-        });
+        const result = conversations.map((c) => formatConversationSummary(c, userId));
 
         // Calculate total unread messages
         const totalUnreadCount = result.reduce(
@@ -195,13 +231,15 @@ export async function getMessages(req, res) {
                 host: {
                     select: {
                         id: true,
-                        username: true
+                        username: true,
+                        email: true
                     }
                 },
                 renter: {
                     select: {
                         id: true,
-                        username: true
+                        username: true,
+                        email: true
                     }
                 }
             }
@@ -251,9 +289,10 @@ export async function getMessages(req, res) {
                 skip: 1
             }),
 
-            orderBy: {
-                createdAt: "desc"
-            }
+            orderBy: [
+                { createdAt: "desc" },
+                { id: "desc" }
+            ]
         });
 
         const hasMore = messages.length > limit;
@@ -262,7 +301,7 @@ export async function getMessages(req, res) {
             messages.pop();
         }
 
-        const nextCursor = hasMore
+        const nextCursor = hasMore && messages.length > 0
             ? messages[messages.length - 1].id
             : null;
 
@@ -276,12 +315,15 @@ export async function getMessages(req, res) {
 
             user: {
                 id: currentUser.id,
-                name: currentUser.username
+                name: currentUser.username,
+                email: currentUser.email || null
             },
 
             otherUser: {
                 id: otherUser.id,
-                name: otherUser.username
+                name: otherUser.username,
+                email: otherUser.email || null,
+                isOnline: isUserOnline(otherUser.id)
             },
 
             pagination: {
@@ -295,6 +337,12 @@ export async function getMessages(req, res) {
         });
 
     } catch (error) {
+        if (error?.code === "P2025") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pagination cursor."
+            });
+        }
         console.error("Get message error:", error);
 
         return res.status(500).json({
@@ -323,6 +371,10 @@ export async function sendMessage(req, res) {
         const conversation = await prisma.conversation.findUnique({
             where: {
                 id: conversationId
+            },
+            include: {
+                host: { select: { id: true, username: true, email: true } },
+                renter: { select: { id: true, username: true, email: true } }
             }
         });
 
@@ -363,6 +415,25 @@ export async function sendMessage(req, res) {
                 lastMessageAt: message.createdAt
             }
         });
+
+        // Broadcast via Socket.IO if initialized
+        const io = getIO();
+        if (io) {
+            const eventPayload = {
+                conversationId,
+                message,
+                listing: {
+                    id: conversation.listingId,
+                    title: conversation.listingTitle
+                },
+                host: conversation.host,
+                renter: conversation.renter
+            };
+            io.to(`user_${conversation.hostId}`).emit("new_message", eventPayload);
+            if (conversation.renterId !== conversation.hostId) {
+                io.to(`user_${conversation.renterId}`).emit("new_message", eventPayload);
+            }
+        }
 
         return res.status(201).json({
             success: true,
@@ -427,6 +498,8 @@ export async function read(req, res) {
                 ? conversation.renterId
                 : conversation.hostId;
 
+        const readAt = new Date();
+
         // Mark unread messages as read
         const result = await prisma.message.updateMany({
             where: {
@@ -435,14 +508,29 @@ export async function read(req, res) {
                 readAt: null
             },
             data: {
-                readAt: new Date()
+                readAt
             }
         });
+
+        if (result.count > 0) {
+            const io = getIO();
+            if (io) {
+                const readPayload = {
+                    conversationId,
+                    readerId: userId,
+                    readAt: readAt.toISOString(),
+                    updatedCount: result.count
+                };
+                io.to(`user_${otherUserId}`).emit("messages_read", readPayload);
+                io.to(`user_${userId}`).emit("messages_read", readPayload);
+            }
+        }
 
         return res.status(200).json({
             success: true,
             message: "Messages marked as read.",
-            updatedCount: result.count
+            updatedCount: result.count,
+            readAt: readAt.toISOString()
         });
 
     } catch (error) {
